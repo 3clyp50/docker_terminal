@@ -492,13 +492,6 @@ const model = {
             void this._sendInput(sessionId, data, { notifyOnDisconnect: false });
         });
 
-        term.textarea?.addEventListener("paste", (event) => {
-            const text = event.clipboardData?.getData("text") || "";
-            if (!text) return;
-            event.preventDefault();
-            void this._sendInput(sessionId, text);
-        });
-
         element.addEventListener("mousedown", () => this._focusTerm(sessionId));
 
         const resizeObserver = new ResizeObserver(() => {
@@ -764,15 +757,6 @@ const model = {
         return !IS_MAC && event.ctrlKey && !event.shiftKey && key === "insert";
     },
 
-    _isPasteShortcut(event) {
-        if (event.altKey) return false;
-
-        const key = String(event.key || "").toLowerCase();
-        const mod = IS_MAC ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
-        if (mod && event.shiftKey && key === "v") return true;
-        return !IS_MAC && event.shiftKey && key === "insert";
-    },
-
     _handleClipboardShortcut(sessionId, event) {
         if (event.type !== "keydown") return true;
 
@@ -780,13 +764,6 @@ const model = {
             if (!navigator?.clipboard?.writeText) return true;
             event.preventDefault();
             if (sessionId === this.activeSessionId) void this.copySelection();
-            return false;
-        }
-
-        if (this._isPasteShortcut(event)) {
-            if (!navigator?.clipboard?.readText) return true;
-            event.preventDefault();
-            if (sessionId === this.activeSessionId) void this.pasteFromClipboard();
             return false;
         }
 
