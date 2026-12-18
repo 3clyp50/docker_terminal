@@ -599,11 +599,6 @@ const model = {
         getSocket().onDisconnect(() => {
             this._socketConnected = false;
         });
-
-        getSocket().onError((error) => {
-            if (!this.panelOpen || this._isCleaningUp) return;
-            this._err(errMsg(error, "Terminal websocket error."));
-        });
     },
 
     async _subscribeSessions({ refreshTerms }) {
@@ -914,7 +909,9 @@ const model = {
     },
 
     _err(message) {
-        void notificationStore.frontendError(message, "Docker Terminal", 6);
+        void notificationStore.frontendNotification({
+            type: "error", message, title: "Docker Terminal", displayTime: 6, copyable: false,
+        });
     },
 };
 
